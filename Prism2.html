@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Prism — платформа для создания интерактивных веб-сцен для сайтов, выставок и инсталляций.">
+<title>Prism — интерактивные веб-сцены</title>
+<style>
+  :root{color-scheme:dark;--ink:#f4f3ef;--muted:#a19f99;--line:#ffffff33;--accent:#e0fa96;--gutter:clamp(22px,6.1vw,104px)}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:30px}
+  body{margin:0;background:#000;color:var(--ink);font:16px/1.5 'Segoe UI',Arial,sans-serif}
+  canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  .page{position:relative;max-width:1800px;margin:auto;padding:0 var(--gutter)}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+  .header,.footer{display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .header{min-height:84px;border-bottom:1px solid var(--line)}
+  .logo{display:inline-flex;align-items:center;gap:12px;font-size:26px;font-weight:650;letter-spacing:-.08em;line-height:1}
+  .logo svg{width:26px;height:26px;color:var(--accent)}
+  nav{display:flex;gap:clamp(22px,4vw,62px);color:#c6c5bd;font-size:14px}
+  nav a:hover,.text-link:hover{color:var(--accent)}
+  .header-cta,.label,.section-label{font:12px/1.4 Consolas,monospace;letter-spacing:.085em;text-transform:uppercase}
+  .header-cta{padding:10px 0;border-bottom:1px solid var(--accent)}
+  .hero{min-height:min(760px,calc(100svh - 84px));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(66px,10vh,132px) 0 42px;border-bottom:1px solid var(--line)}
+  .label,.section-label{margin:0;color:var(--accent)}
+  .label::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin:0 12px 2px 0}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:clamp(70px,12.6vw,205px);font-weight:550;letter-spacing:-.105em;line-height:.83;margin:32px 0 48px;text-shadow:0 3px 35px #0005}
+  h1 span{display:block;color:#ceccc4}
+  .hero-meta{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;width:100%;margin-top:auto}
+  .hero-copy{max-width:410px;font-size:clamp(17px,2vw,22px);line-height:1.42;margin-bottom:27px;color:#ceccc4;text-shadow:0 1px 14px #000}
+  .button{display:inline-flex;justify-content:space-between;align-items:center;gap:32px;padding:13px 17px;border:1px solid var(--accent);background:var(--accent);color:#151811;font-weight:650;cursor:pointer;min-height:52px;transition:background .2s,color .2s}
+  .button:hover{background:#f1ffcd}
+  .down{width:50px;height:50px;border:1px solid var(--line);display:grid;place-items:center;font-size:23px}
+  .down:hover{border-color:var(--accent);color:var(--accent)}
+  .section{padding:clamp(65px,10vw,145px) 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 3fr;gap:28px}
+  h2{font-size:clamp(39px,6vw,94px);line-height:.99;letter-spacing:-.075em;font-weight:550;max-width:900px}
+  .section-copy{margin-top:22px;color:#ceccc4;max-width:530px;font-size:clamp(17px,2vw,20px)}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);margin-top:43px;gap:17px}
+  .features article{border-top:1px solid var(--line);padding:17px 6px 0 0}
+  .features h3{font-size:19px;font-weight:600;margin-bottom:8px;line-height:1.2}
+  .features p,.form-note{color:var(--muted);font-size:14px}
+  .cases{margin-top:31px;border-top:1px solid var(--line)}
+  .case{display:grid;grid-template-columns:1fr 1.15fr;align-items:baseline;gap:18px;border-bottom:1px solid var(--line);padding:17px 0}
+  .case:last-child{border-bottom:0}
+  .case h3{font-size:clamp(20px,3vw,34px);font-weight:500;letter-spacing:-.04em}
+  .case p{color:#ceccc4}
+  form{margin-top:32px;max-width:620px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  label{display:grid;gap:7px;color:#d4d2cc;font-size:14px}
+  input,select{width:100%;min-height:49px;min-width:0;border:1px solid #494943;border-radius:0;padding:10px 13px;color:var(--ink);background:#101010}
+  form .button{margin-top:20px}
+  .form-note{margin-top:12px}
+  #status:not(:empty){margin-top:12px;color:var(--accent)}
+  .footer{min-height:94px;color:var(--muted);font-size:13px}
+  @media(max-width:680px){
+    .header{min-height:69px}.header nav{display:none}.hero{min-height:min(660px,calc(100svh - 69px))}
+    h1{font-size:clamp(58px,15.2vw,100px);margin:29px 0 37px}.hero-meta{margin-top:0;gap:10px}.down{width:42px;height:42px}
+    .section{grid-template-columns:1fr;gap:17px}.features{grid-template-columns:1fr;margin-top:27px}.features article{padding-bottom:7px}
+    .case{grid-template-columns:1fr;gap:3px}.fields{grid-template-columns:1fr}
+  }
+  @media(pointer:coarse){.hero{touch-action:pan-y pinch-zoom}}
+  @media(max-width:350px){.hero-meta{grid-template-columns:1fr}.down{display:none}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div class="page" id="top">
+  <header class="header">
+    <a class="logo" href="#top" aria-label="Prism, в начало"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M16 3 29 26H3L16 3Z M16 3l3 23M8 17l11 9 5-9"/></svg>Prism</a>
+    <nav aria-label="Навигация"><a href="#product">Платформа</a><a href="#cases">Сценарии</a></nav>
+    <a class="header-cta" href="#access">Ранний доступ ↗</a>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="label">Платформа для интерактивных сцен</p>
+      <h1 id="hero-title">Дизайн <span>в движении.</span></h1>
+      <div class="hero-meta">
+        <div><p class="hero-copy">Создавай веб-сцены, которые реагируют на движение зрителя. Для сайтов, выставок и инсталляций.</p><a class="button" href="#access">Оставить заявку <span aria-hidden="true">↗</span></a></div>
+        <a class="down" href="#product" aria-label="Подробнее о платформе">↓</a>
+      </div>
+    </section>
+    <section class="section" id="product" aria-labelledby="product-title">
+      <p class="section-label">Платформа</p>
+      <div><h2 id="product-title">От идеи до сцены в браузере</h2><p class="section-copy">Собери сцену из эффектов и настрой, как она реагирует на действия зрителя.</p>
+        <div class="features">
+          <article><h3>Собери сцену</h3><p>Комбинируй текстуры, цвет, свет и движение.</p></article>
+          <article><h3>Настрой реакцию</h3><p>Свяжи эффекты с курсором, касанием или прокруткой.</p></article>
+          <article><h3>Встрой в проект</h3><p>Добавь сцену на сайт или открой её в браузере на выставочном экране.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="cases" aria-labelledby="cases-title">
+      <p class="section-label">Сценарии</p>
+      <div><h2 id="cases-title">Где использовать Prism</h2>
+        <div class="cases">
+          <article class="case"><h3>Сайты и лендинги</h3><p>Первый экран, который реагирует на движение курсора.</p></article>
+          <article class="case"><h3>Цифровые выставки</h3><p>Работы, которые зритель исследует через касание.</p></article>
+          <article class="case"><h3>Инсталляции</h3><p>Интерактивная графика для экрана или проекции.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="access" aria-labelledby="access-title">
+      <p class="section-label">Ранний доступ</p>
+      <div><h2 id="access-title">Подай заявку на доступ</h2><p class="section-copy">Расскажи, для какого проекта хочешь использовать Prism.</p>
+        <form id="application">
+          <div class="fields"><label>Имя<input name="name" autocomplete="name" maxlength="100" required></label><label>Почта<input name="email" type="email" autocomplete="email" maxlength="254" required></label></div>
+          <label>Тип проекта<select name="project" required><option value="" selected disabled>Выбери вариант</option><option>Сайт или лендинг</option><option>Цифровая выставка</option><option>Инсталляция</option><option>Другое</option></select></label>
+          <button class="button" type="submit">Оставить заявку <span aria-hidden="true">↗</span></button>
+          <p class="form-note">Демо-форма сохраняет заявку в этом браузере.</p><p id="status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><a class="logo" href="#top">Prism</a><a class="text-link" href="#top">Наверх ↑</a></footer>
+</div>
+<script>
+const canvas = document.querySelector('#ink');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const capacity = 24;
+const lifetime = 1320;
+const drops = [];
+const activity = [];
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const mix = (a, b, weight) => a + (b - a) * weight;
+
+function smoothProgress(value) {
+  const progress = clamp(value, 0, 1);
+  return progress * progress * (3 - 2 * progress);
+}
+
+function sampleDrop(drop, time) {
+  const age = Math.max(0, time - drop.time) / lifetime;
+  const peak = .17;
+  const growth = smoothProgress(age / peak);
+  const fade = smoothProgress((age - peak) / (1 - peak));
+  return {
+    radius: drop.radius * mix(mix(.48, 1.12, growth), .26, fade),
+    opacity: drop.opacity * mix(.12, 1, growth) * Math.pow(1 - fade, 1.65),
+    warmth: 1 - age * .38
+  };
+}
+
+function webglRenderer(target) {
+  const gl = target.getContext('webgl', { alpha: false, antialias: false, depth: false });
+  if (!gl) return null;
+  const vertex = `attribute vec2 aPoint;
+    void main() { gl_Position = vec4(aPoint, 0.0, 1.0); }`;
+  const fragment = `precision highp float;
+    uniform vec2 uSize;
+    uniform float uTime;
+    uniform vec4 uDrop[${capacity}];
+    uniform vec2 uLife[${capacity}];
+
+    vec3 palette(float phase, float heat) {
+      vec3 cold = mix(vec3(.035,.12,.43), vec3(.34,.26,.93), smoothstep(.16,.72,phase));
+      cold = mix(cold, vec3(.20,.72,.92), smoothstep(.71,.99,phase) * .85);
+      vec3 warm = mix(vec3(.38,.09,.54), vec3(.96,.27,.54), smoothstep(.20,.65,phase));
+      warm = mix(warm, vec3(1.,.72,.26), smoothstep(.61,.96,phase));
+      return mix(cold, warm, smoothstep(.1,.94,heat));
+    }
+
+    void main() {
+      vec2 uv = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y) / uSize.y;
+      vec2 p = uv * 16.;
+      float t = uTime * .77;
+      vec2 ripple = vec2(sin(p.y * 1.42 + sin(p.x * .82 - t) * 1.18 + t),
+        cos(p.x * 1.13 + sin(p.y * .96 + t) * 1.2 - t));
+      vec2 warp = uv + .021 * ripple;
+      float field = 0.;
+      float temperature = 0.;
+      for (int i = 0; i < ${capacity}; ++i) {
+        vec4 drop = uDrop[i];
+        vec2 life = uLife[i];
+        vec2 delta = (warp - drop.xy) / max(drop.z, .001);
+        float weight = 1. - smoothstep(.18,1.,dot(delta,delta));
+        weight *= life.x;
+        field += weight;
+        temperature += weight * drop.w * life.y;
+      }
+      float mask = 1. - exp(-field * 1.45);
+      float heat = temperature / max(field,.001);
+      p += ripple * .67;
+      float sheet = sin(p.x * .61 + p.y * .83 + sin(p.y * 1.6 - t + cos(p.x * .95)) * .89);
+      float fine = sin(p.y * 2.45 + p.x * 1.2 + sin(p.x * 1.54 - t) * 1.28);
+      float thickness = sheet * 5.2 + fine * .75 + pow(mask,.7) * 5.8;
+      float phase = .5 + .5 * sin(thickness);
+      float vein = pow(.5 + .5 * sin(thickness + 1.10), 13.);
+      float dark = .38 + .62 * smoothstep(.02,.84,phase);
+      vec3 film = palette(phase,heat) * (dark + vein * .36);
+      film += vec3(.42,.43,.48) * pow(phase, 19.) * (.14 + heat * .35);
+      gl_FragColor = vec4(film * pow(mask,1.15),1.);
+    }`;
+
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const point = gl.getAttribLocation(program, 'aPoint');
+  gl.enableVertexAttribArray(point);
+  gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
+  const sizeUniform = gl.getUniformLocation(program, 'uSize');
+  const timeUniform = gl.getUniformLocation(program, 'uTime');
+  const dropUniform = gl.getUniformLocation(program, 'uDrop[0]');
+  const lifeUniform = gl.getUniformLocation(program, 'uLife[0]');
+  const positions = new Float32Array(capacity * 4);
+  const weights = new Float32Array(capacity * 2);
+
+  return (width, height, time) => {
+    gl.viewport(0, 0, target.width, target.height);
+    if (!drops.length) {
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      return;
+    }
+    weights.fill(0);
+    drops.forEach((drop, index) => {
+      const { radius, opacity, warmth } = sampleDrop(drop, time);
+      const offset = index * 4;
+      positions[offset] = drop.x / height;
+      positions[offset + 1] = drop.y / height;
+      positions[offset + 2] = radius / height;
+      positions[offset + 3] = drop.heat;
+      weights[index * 2] = opacity;
+      weights[index * 2 + 1] = warmth;
+    });
+    gl.uniform2f(sizeUniform, target.width, target.height);
+    gl.uniform1f(timeUniform, (time % 1000000) / 1000);
+    gl.uniform4fv(dropUniform, positions);
+    gl.uniform2fv(lifeUniform, weights);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+
+function fallbackRenderer(target) {
+  const ctx = target.getContext('2d');
+  return (width, height, time) => {
+    ctx.setTransform(target.width / width, 0, 0, target.height / height, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'screen';
+    drops.forEach(drop => {
+      const age = Math.max(0, time - drop.time) / lifetime;
+      const { radius, opacity } = sampleDrop(drop, time);
+      const hue = mix(223, 385, drop.heat);
+      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+      const alpha = opacity * .54;
+      gradient.addColorStop(0, `hsla(${hue}, 90%, 65%, ${alpha})`);
+      gradient.addColorStop(.47, `hsla(${hue + 36}, 82%, 51%, ${alpha * .54})`);
+      gradient.addColorStop(.69, `hsla(${hue + 63}, 88%, 65%, ${alpha * .72})`);
+      gradient.addColorStop(1, 'transparent');
+      ctx.save();
+      ctx.translate(drop.x, drop.y);
+      ctx.rotate(drop.angle + age * .32);
+      ctx.scale(1, .7 + .13 * Math.sin(drop.time / 181));
+      ctx.fillStyle = gradient;
+      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+      ctx.restore();
+    });
+  };
+}
+
+let surface = canvas;
+let render;
+try { render = webglRenderer(surface); }
+catch (error) { console.warn('Prism WebGL', error); }
+
+if (!render) useFallback();
+
+function useFallback() {
+  const replacement = surface.cloneNode();
+  surface.replaceWith(replacement);
+  surface = replacement;
+  render = fallbackRenderer(surface);
+}
+
+canvas.addEventListener('webglcontextlost', event => {
+  event.preventDefault();
+  if (surface === canvas) {
+    useFallback();
+    resize();
+  }
+});
+
+let width, height, frame;
+let lastPointer, lastStamp;
+
+function resize() {
+  width = surface.clientWidth || innerWidth;
+  height = surface.clientHeight || innerHeight;
+  const scale = Math.min(1, 1450 / Math.max(width, height), Math.sqrt(1000000 / (width * height)));
+  surface.width = Math.max(1, Math.round(width * scale));
+  surface.height = Math.max(1, Math.round(height * scale));
+  requestFrame();
+}
+
+function requestFrame() {
+  if (frame === undefined) frame = requestAnimationFrame(draw);
+}
+
+function draw(time) {
+  frame = undefined;
+  while (drops.length && time - drops[0].time >= lifetime) drops.shift();
+  render(width, height, time);
+  if (drops.length) requestFrame();
+}
+
+function track(event) {
+  if (reducedMotion.matches || (event.pointerType === 'touch' && !event.isPrimary)) return;
+  const now = performance.now();
+  const point = { x: event.clientX, y: event.clientY, time: now };
+  const previous = lastPointer;
+  lastPointer = point;
+  if (!previous || now - previous.time > 160) {
+    lastStamp = undefined;
+    return;
+  }
+  const dx = point.x - previous.x;
+  const dy = point.y - previous.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance < .8) return;
+  const speed = distance / Math.max(9, now - previous.time);
+  const intensity = clamp((speed - .16) / 1.4, 0, 1);
+  const zone = clamp(width * .105, 78, 146);
+  while (activity.length && now - activity[0].time > 490) activity.shift();
+  const localWork = activity.reduce((sum, sample) => {
+    const proximity = clamp(1 - Math.hypot(point.x - sample.x, point.y - sample.y) / zone, 0, 1);
+    return sum + sample.energy * proximity * (1 - (now - sample.time) / 490);
+  }, 0);
+  activity.push({ ...point, energy: intensity * Math.min(distance, 33) });
+  const heat = clamp(localWork / 84, 0, 1);
+  const size = clamp(width * .066, 42, 94);
+  const radius = size * (1 + intensity * .23 + heat * 1.55);
+  const gap = Math.max(9, radius * .22);
+  const from = lastStamp || previous;
+  const travel = Math.hypot(point.x - from.x, point.y - from.y);
+  if (lastStamp && travel < gap && now - lastStamp.time < 35) return;
+  const count = clamp(Math.ceil(travel / gap), 1, 6);
+  for (let index = 1; index <= count; index++) {
+    const progress = index / count;
+    drops.push({
+      x: mix(from.x, point.x, progress), y: mix(from.y, point.y, progress), time: now,
+      radius, heat, angle: Math.atan2(dy, dx), opacity: mix(.67, 1, Math.max(intensity, heat))
+    });
+  }
+  if (drops.length > capacity) drops.splice(0, drops.length - capacity);
+  lastStamp = point;
+  requestFrame();
+}
+
+function resetPointer() { lastPointer = lastStamp = undefined; activity.length = 0; }
+window.addEventListener('pointermove', track, { passive: true });
+window.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch') { resetPointer(); track(event); }
+}, { passive: true });
+document.documentElement.addEventListener('pointerleave', resetPointer);
+window.addEventListener('pointercancel', resetPointer);
+window.addEventListener('blur', resetPointer);
+window.addEventListener('resize', resize, { passive: true });
+reducedMotion.addEventListener('change', () => {
+  resetPointer();
+  drops.length = 0;
+  requestFrame();
+});
+resize();
+
+const form = document.querySelector('#application');
+const status = document.querySelector('#status');
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  if (!data.name.trim()) {
+    status.textContent = 'Укажи имя, чтобы сохранить заявку.';
+    form.elements.name.focus();
+    return;
+  }
+  try {
+    const key = 'prism-applications';
+    const applications = JSON.parse(localStorage.getItem(key) || '[]');
+    applications.push({ ...data, name: data.name.trim(), savedAt: new Date().toISOString() });
+    localStorage.setItem(key, JSON.stringify(applications));
+    form.reset();
+    status.textContent = 'Заявка сохранена в этом браузере.';
+  } catch {
+    status.textContent = 'Не удалось сохранить заявку. Проверь доступ к локальному хранилищу браузера.';
+  }
+});
+</script>
+</body>
+</html>
